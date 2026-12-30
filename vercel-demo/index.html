@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Monitoring Desa Sedong Kidul — Demo</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #718096;
+      --line: #e7ebf2;
+      --surface: #fff;
+      --canvas: #f5f7fb;
+      --green: #23876a;
+      --green-soft: #eaf6f1;
+      --blue: #4775d1;
+      --blue-soft: #edf2ff;
+      --amber: #bf8733;
+      --amber-soft: #fff6e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .shell { max-width: 1180px; margin: 0 auto; padding: 34px 24px 48px; }
+    .topline, .title-row, .card-head, .chart-label, .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 21px;
+    }
+    .brand-name { font-size: 14px; font-weight: 750; letter-spacing: .04em; }
+    .brand-sub { color: var(--muted); font-size: 12px; }
+
+    .demo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border: 1px solid #f0dfbd;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: #885d1e;
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .04em;
+      white-space: nowrap;
+    }
+    .demo-pill::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d69a3c;
+      content: "";
+    }
+
+    .title-row { align-items: flex-end; margin: 42px 0 23px; }
+    h1 { margin: 0; font-size: clamp(25px, 4vw, 34px); letter-spacing: -.035em; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); }
+    .period { color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+    .notice {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+      padding: 14px 16px;
+      border: 1px solid #dce8f8;
+      border-radius: 12px;
+      background: #f0f6ff;
+      color: #35527c;
+      font-size: 13px;
+    }
+    .notice strong { display: block; margin-bottom: 2px; color: #27456e; }
+    .notice-icon { font-size: 17px; line-height: 1.3; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgb(23 36 59 / 3%);
+    }
+    .metric { padding: 19px 20px; }
+    .metric-label { color: var(--muted); font-size: 13px; }
+    .metric-value { margin-top: 11px; font-size: 29px; font-weight: 750; letter-spacing: -.04em; }
+    .metric-note { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .metric-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 16px;
+    }
+    .metric:nth-child(2) .metric-icon { background: var(--blue-soft); color: var(--blue); }
+    .metric:nth-child(3) .metric-icon { background: #f2edff; color: #7855bd; }
+    .metric:nth-child(4) .metric-icon { background: var(--amber-soft); color: var(--amber); }
+
+    .panels {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, .9fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .panel { padding: 21px; }
+    .card-head { margin-bottom: 22px; }
+    h2 { margin: 0; font-size: 16px; }
+    .card-caption { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .chart-legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .legend-item:nth-child(2) .legend-dot { background: #91c9b3; }
+
+    .bar-chart {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-items: end;
+      gap: 14px;
+      height: 210px;
+      padding: 12px 4px 0;
+      border-bottom: 1px solid var(--line);
+      background: repeating-linear-gradient(to bottom, transparent 0, transparent 51px, #edf0f5 52px);
+    }
+    .bar-group { display: flex; height: 100%; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; }
+    .bars { display: flex; width: min(100%, 38px); height: 170px; align-items: flex-end; gap: 4px; }
+    .bar { flex: 1; min-height: 4px; border-radius: 5px 5px 0 0; background: var(--green); }
+    .bar.secondary { background: #91c9b3; }
+    .bar-label { padding-bottom: 9px; color: var(--muted); font-size: 11px; }
+
+    .district-list { display: grid; gap: 17px; }
+    .district-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 13px; }
+    .district-name { font-weight: 600; }
+    .district-total { color: var(--muted); }
+    .track { height: 7px; overflow: hidden; border-radius: 99px; background: #edf0f5; }
+    .fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #51a98a, #91c9b3); }
+
+    .footer { margin-top: 22px; color: var(--muted); font-size: 12px; }
+    .read-only { display: inline-flex; align-items: center; gap: 6px; }
+
+    @media (max-width: 850px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panels { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .shell { padding: 23px 16px 32px; }
+      .title-row { align-items: flex-start; flex-direction: column; margin-top: 32px; }
+      .period { white-space: normal; }
+      .metrics { gap: 10px; }
+      .metric { padding: 15px; }
+      .metric-value { font-size: 24px; }
+      .panel { padding: 17px 14px; }
+      .card-head { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .bar-chart { gap: 7px; }
+      .footer { align-items: flex-start; flex-direction: column; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⌂</div>
+        <div>
+          <div class="brand-name">SIDESU</div>
+          <div class="brand-sub">Sistem Informasi Desa</div>
+        </div>
+      </div>
+      <span class="demo-pill">DEMO · DATA SINTETIS</span>
+    </header>
+
+    <section class="title-row" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Monitoring Kependudukan</h1>
+        <p class="subtitle">Desa Sedong Kidul · Kecamatan Sedong, Kabupaten Cirebon</p>
+      </div>
+      <div class="period">Ringkasan simulasi · Tahun 2026</div>
+    </section>
+
+    <aside class="notice" role="note">
+      <span class="notice-icon" aria-hidden="true">ⓘ</span>
+      <div>
+        <strong>Halaman presentasi — bukan data operasional</strong>
+        Semua angka pada dashboard ini dibuat secara fiktif untuk demonstrasi. Tidak ada NIK, nama, atau data pribadi penduduk yang ditampilkan.
+      </div>
+    </aside>
+
+    <section class="metrics" aria-label="Ringkasan data sintetis">
+      <article class="card metric">
+        <div class="card-head"><span class="metric-label">Total penduduk</span><span class="metric-icon" aria-hidden="true">◎</span></div>
+        <div class="metric-value">2.486</div>
+        <div class="metric-note">angka simulasi</div>
+      </article>
+      <article class="card metric">
+        <div class="card-head"><span class="metric-label">Kepala keluarga</span><span class="metric-icon" aria-hidden="true">⌂</span></div>
+        <div class="metric-value">724</div>
+        <div class="metric-note">angka simulasi</div>
+      </article>
+      <article class="card metric">
+        <div class="card-head"><span class="metric-label">Laki-laki</span><span class="metric-icon" aria-hidden="true">♂</span></div>
+        <div class="metric-value">1.241</div>
+        <div class="metric-note">50% dari total simulasi</div>
+      </article>
+      <article class="card metric">
+        <div class="card-head"><span class="metric-label">Perempuan</span><span class="metric-icon" aria-hidden="true">♀</span></div>
+        <div class="metric-value">1.245</div>
+        <div class="metric-note">50% dari total simulasi</div>
+      </article>
+    </section>
+
+    <section class="panels" aria-label="Visualisasi data sintetis">
+      <article class="card panel">
+        <div class="card-head">
+          <div>
+            <h2>Komposisi kelompok umur</h2>
+            <div class="card-caption">Perbandingan jumlah laki-laki dan perempuan · data fiktif</div>
+          </div>
+          <div class="chart-legend" aria-label="Legenda">
+            <span class="legend-item"><span class="legend-dot"></span>Laki-laki</span>
+            <span class="legend-item"><span class="legend-dot"></span>Perempuan</span>
+          </div>
+        </div>
+        <div class="bar-chart" role="img" aria-label="Grafik simulasi komposisi kelompok umur">
+          <div class="bar-group"><div class="bars"><span class="bar" style="height: 49%"></span><span class="bar secondary" style="height: 47%"></span></div><span class="bar-label">0–14</span></div>
+          <div class="bar-group"><div class="bars"><span class="bar" style="height: 78%"></span><span class="bar secondary" style="height: 81%"></span></div><span class="bar-label">15–24</span></div>
+          <div class="bar-group"><div class="bars"><span class="bar" style="height: 91%"></span><span class="bar secondary" style="height: 88%"></span></div><span class="bar-label">25–39</span></div>
+          <div class="bar-group"><div class="bars"><span class="bar" style="height: 72%"></span><span class="bar secondary" style="height: 76%"></span></div><span class="bar-label">40–54</span></div>
+          <div class="bar-group"><div class="bars"><span class="bar" style="height: 54%"></span><span class="bar secondary" style="height: 51%"></span></div><span class="bar-label">55–69</span></div>
+          <div class="bar-group"><div class="bars"><span class="bar" style="height: 28%"></span><span class="bar secondary" style="height: 31%"></span></div><span class="bar-label">70+</span></div>
+        </div>
+      </article>
+
+      <article class="card panel">
+        <div class="card-head">
+          <div>
+            <h2>Ringkasan per dusun</h2>
+            <div class="card-caption">Jumlah penduduk simulasi</div>
+          </div>
+        </div>
+        <div class="district-list">
+          <div><div class="district-top"><span class="district-name">Dusun 1</span><span class="district-total">638 jiwa</span></div><div class="track"><div class="fill" style="width: 84%"></div></div></div>
+          <div><div class="district-top"><span class="district-name">Dusun 2</span><span class="district-total">571 jiwa</span></div><div class="track"><div class="fill" style="width: 75%"></div></div></div>
+          <div><div class="district-top"><span class="district-name">Dusun 3</span><span class="district-total">692 jiwa</span></div><div class="track"><div class="fill" style="width: 91%"></div></div></div>
+          <div><div class="district-top"><span class="district-name">Dusun 4</span><span class="district-total">585 jiwa</span></div><div class="track"><div class="fill" style="width: 77%"></div></div></div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>SIDESU · Demo monitoring untuk keperluan presentasi</span>
+      <span class="read-only">◉ Hanya tampilan · Tidak tersambung ke database</span>
+    </footer>
+  </main>
+</body>
+</html>
